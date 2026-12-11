@@ -6,8 +6,14 @@
   <meta name="theme-color" content="#05070e" />
   <meta name="description" content="一份来自冬夜星海的 3D 粒子圣诞树贺卡，轻触火漆拆开专属祝福，支持 360° 交互与个性化定制。" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://lilithwang008.github.io/christmas-card/" />
   <meta property="og:title" content="致特别的你 · 3D星尘圣诞树贺卡" />
   <meta property="og:description" content="轻触火漆拆开祝福，点亮属于你的 3D 星尘圣诞树。" />
+  <meta property="og:image" content="https://lilithwang008.github.io/christmas-card/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://lilithwang008.github.io/christmas-card/og-cover.jpg" />
   <title>致特别的你 · 3D星尘圣诞树贺卡</title>
   <style>
     :root {
@@ -541,14 +547,27 @@
         display: none;
       }
     }
+    @media (max-width: 480px) {
+      .brand-badge-text {
+        display: none;
+      }
+      .brand-badge {
+        padding: 7px 11px;
+      }
+      .icon-pill {
+        height: 33px;
+        padding: 0 10px;
+        font-size: 11.5px;
+      }
+    }
     @media (min-width: 861px) {
       #greeting-dock {
         width: min(500px, calc(100vw - 320px));
       }
     }
 
-    /* Customizer Modal */
-    #customizer-modal {
+    /* Shared Modal Backdrop */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 60;
@@ -556,16 +575,74 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: rgba(3, 5, 11, 0.72);
+      background: rgba(3, 5, 11, 0.76);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.3s ease, visibility 0.3s ease;
     }
-    #customizer-modal.open {
+    .modal-backdrop.open {
       opacity: 1;
       visibility: visible;
+    }
+
+    /* Poster Preview Modal */
+    .poster-panel {
+      width: min(400px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      text-align: center;
+    }
+    .poster-frame {
+      position: relative;
+      margin: 0 auto 12px;
+      width: min(290px, 74vw);
+      aspect-ratio: 9 / 16;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(243, 214, 137, 0.35);
+      background: #060913;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+    }
+    #poster-preview-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: auto;
+      -webkit-user-select: auto;
+      -webkit-touch-callout: default;
+    }
+    .poster-hint {
+      font-size: 12px;
+      color: var(--gold-300);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .poster-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .poster-download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .poster-edit-link {
+      margin-top: 10px;
+      background: none;
+      border: none;
+      color: rgba(248, 242, 228, 0.62);
+      font-size: 11.5px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .poster-edit-link:hover {
+      color: var(--gold-300);
     }
 
     .modal-panel {
@@ -796,9 +873,17 @@
   <div id="hud-top">
     <div class="brand-badge">
       <span>✦</span>
-      <span>MERRY CHRISTMAS</span>
+      <span class="brand-badge-text">MERRY CHRISTMAS</span>
     </div>
     <div class="hud-actions">
+      <button class="icon-pill" id="btn-poster" type="button" title="生成朋友圈分享海报">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+          <circle cx="12" cy="12" r="3.2"></circle>
+          <path d="M16.5 8.5h.01"></path>
+        </svg>
+        <span>海报</span>
+      </button>
       <button class="icon-pill" id="btn-morph" type="button" title="切换星尘/圣诞树形态">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M12 3l2.2 5.6L20 10.8l-5.8 2.2L12 18.6l-2.2-5.6L4 10.8l5.8-2.2L12 3z" />
@@ -844,7 +929,7 @@
   <button id="customize-fab" type="button">✦ 定制我的贺卡</button>
 
   <!-- Customizer Modal -->
-  <div id="customizer-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+  <div id="customizer-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
     <div class="modal-panel">
       <div class="modal-head">
         <h2 class="modal-title" id="modal-title-text">定制专属圣诞星尘贺卡</h2>
@@ -891,6 +976,25 @@
         <div class="share-result-tip">✦ 已生成专属链接（若微信/本地打开，可复制下方链接发给朋友）：</div>
         <input class="share-url-box" id="share-url-output" type="text" readonly />
       </div>
+    </div>
+  </div>
+
+  <!-- Moment Poster Modal -->
+  <div id="poster-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="poster-modal-title">
+    <div class="modal-panel poster-panel">
+      <div class="modal-head">
+        <h2 class="modal-title" id="poster-modal-title">朋友圈专属圣诞海报</h2>
+        <button class="modal-close" id="btn-close-poster" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="poster-frame">
+        <img id="poster-preview-img" alt="3D星尘圣诞树朋友圈海报" />
+      </div>
+      <div class="poster-hint">✦ 手机微信内请「长按上方图片」保存到相册，直接发朋友圈</div>
+      <div class="poster-actions">
+        <button class="btn-secondary" id="btn-copy-caption" type="button">复制朋友圈配文</button>
+        <a class="btn-primary poster-download-btn" id="btn-download-poster" download="christmas-tree-poster.png" href="#">下载高清海报</a>
+      </div>
+      <button class="poster-edit-link" id="btn-poster-customize" type="button">想修改海报上的名字和祝福语？点此定制 →</button>
     </div>
   </div>
 
@@ -1155,7 +1259,7 @@
         return { ensureContext, playOpenChime, playSparkChime, startMusic, stopMusic, decayBeat };
       })();
 
-      /* ---------------- 3. Multi-CDN Resilient Three.js Loader ---------------- */
+      /* ---------------- 3. Multi-CDN Resilient Script Loader ---------------- */
       const THREE_CDNS = [
         'https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js',
         'https://registry.npmmirror.com/three/0.128.0/files/build/three.min.js',
@@ -1163,40 +1267,45 @@
         'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
       ];
 
-      function loadThreeWithFallback(index) {
+      const QR_CDNS = [
+        'https://cdn.bootcdn.net/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
+        'https://registry.npmmirror.com/qrcode-generator/1.4.4/files/qrcode.js',
+        'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'
+      ];
+
+      function loadScriptWithFallback(urls, getter, errorMsg, index = 0) {
         return new Promise((resolve, reject) => {
-          if (window.THREE) return resolve(window.THREE);
-          if (index >= THREE_CDNS.length) {
-            return reject(new Error('所有 3D 引擎镜像均加载失败，请检查网络连接后刷新重试。'));
+          const existing = getter();
+          if (existing) return resolve(existing);
+          if (index >= urls.length) {
+            return reject(new Error(errorMsg));
           }
           const script = document.createElement('script');
-          script.src = THREE_CDNS[index];
+          script.src = urls[index];
           script.async = true;
           let settled = false;
 
-          const timer = setTimeout(() => {
+          const next = () => {
             if (settled) return;
             settled = true;
+            clearTimeout(timer);
             script.remove();
-            loadThreeWithFallback(index + 1).then(resolve, reject);
-          }, 4500);
+            loadScriptWithFallback(urls, getter, errorMsg, index + 1).then(resolve, reject);
+          };
+
+          const timer = setTimeout(next, 4500);
 
           script.onload = () => {
             if (settled) return;
             settled = true;
             clearTimeout(timer);
-            if (window.THREE) resolve(window.THREE);
-            else loadThreeWithFallback(index + 1).then(resolve, reject);
+            const val = getter();
+            if (val) resolve(val);
+            else loadScriptWithFallback(urls, getter, errorMsg, index + 1).then(resolve, reject);
           };
 
-          script.onerror = () => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            script.remove();
-            loadThreeWithFallback(index + 1).then(resolve, reject);
-          };
-
+          script.onerror = next;
           document.head.appendChild(script);
         });
       }
@@ -1976,6 +2085,10 @@
             tree.mat.uniforms.uBurstPos.value.set(0, 7.3, 0);
             tree.mat.uniforms.uBurstTime.value = clockTime;
             spawnBurst(new THREE.Vector3(0, 7.35, 0));
+          },
+          captureCanvas: () => {
+            renderer.render(scene, camera);
+            return renderer.domElement;
           }
         };
       }
@@ -2132,17 +2245,30 @@
         showToast('已更新当前贺卡内容');
       });
 
-      document.getElementById('btn-copy-link').addEventListener('click', async () => {
-        applyFormToState();
+      function buildShareUrl(forceCustom) {
+        const isDefault =
+          state.to === '亲爱的朋友' &&
+          state.msg === PRESETS.warm &&
+          state.from === '你的老朋友' &&
+          state.song === 'jingle';
+        const url = new URL(window.location.href);
+        if (!forceCustom && isDefault) {
+          url.search = '';
+          return url.toString();
+        }
         const payload = utf8ToBase64Url(JSON.stringify({
           t: state.to,
           m: state.msg,
           f: state.from,
           s: state.song
         }));
-        const url = new URL(window.location.href);
         url.search = '?d=' + payload;
-        const finalUrl = url.toString();
+        return url.toString();
+      }
+
+      document.getElementById('btn-copy-link').addEventListener('click', async () => {
+        applyFormToState();
+        const finalUrl = buildShareUrl(true);
 
         shareOutput.value = finalUrl;
         shareResult.classList.add('visible');
@@ -2162,11 +2288,251 @@
         }
       });
 
+      /* ---------------- 5b. Moment Poster Generator ---------------- */
+      const posterModal = document.getElementById('poster-modal');
+      const posterImg = document.getElementById('poster-preview-img');
+      const posterDownload = document.getElementById('btn-download-poster');
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+        const lines = [];
+        const paragraphs = text.split(/\r?\n/);
+        for (const para of paragraphs) {
+          let line = '';
+          for (const ch of para) {
+            const test = line + ch;
+            if (ctx.measureText(test).width > maxWidth && line) {
+              lines.push(line);
+              line = ch;
+              if (lines.length >= maxLines) break;
+            } else {
+              line = test;
+            }
+          }
+          if (lines.length >= maxLines) break;
+          if (line) lines.push(line);
+          if (lines.length >= maxLines) break;
+        }
+        if (lines.length === maxLines && text.length > lines.join('').length) {
+          lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+        }
+        return lines;
+      }
+
+      async function generateMomentPoster() {
+        showToast('正在生成朋友圈海报...');
+        let qrFactory = null;
+        try {
+          qrFactory = await loadScriptWithFallback(
+            QR_CDNS,
+            () => window.qrcode,
+            'QR library unavailable'
+          );
+        } catch (e) {
+          console.warn('QR CDN fallback skipped:', e);
+        }
+
+        const W = 1080;
+        const H = 1920;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // 1. Deep midnight background
+        const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.36, 40, W * 0.5, H * 0.45, H * 0.72);
+        bgGrad.addColorStop(0, '#121a30');
+        bgGrad.addColorStop(0.5, '#070b16');
+        bgGrad.addColorStop(1, '#03040a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Capture live 3D Christmas Tree canvas
+        if (sceneCtrl) {
+          const glCanvas = sceneCtrl.captureCanvas();
+          const sw = glCanvas.width;
+          const sh = glCanvas.height;
+          if (sw > 0 && sh > 0) {
+            const targetY = 170;
+            const targetH = 1120;
+            const scale = Math.max((W - 80) / sw, targetH / sh);
+            const dw = sw * scale;
+            const dh = sh * scale;
+            const dx = (W - dw) * 0.5;
+            const dy = targetY + (targetH - dh) * 0.46;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(40, 120, W - 80, 1200);
+            ctx.clip();
+            ctx.drawImage(glCanvas, dx, dy, dw, dh);
+            ctx.restore();
+
+            // Soft top & bottom fade over 3D capture
+            const topFade = ctx.createLinearGradient(0, 110, 0, 290);
+            topFade.addColorStop(0, 'rgba(6, 9, 19, 0.98)');
+            topFade.addColorStop(1, 'rgba(6, 9, 19, 0)');
+            ctx.fillStyle = topFade;
+            ctx.fillRect(40, 110, W - 80, 180);
+
+            const botFade = ctx.createLinearGradient(0, 1080, 0, 1330);
+            botFade.addColorStop(0, 'rgba(5, 8, 16, 0)');
+            botFade.addColorStop(1, 'rgba(5, 8, 16, 0.98)');
+            ctx.fillStyle = botFade;
+            ctx.fillRect(40, 1080, W - 80, 250);
+          }
+        }
+
+        // 3. Outer gold foil frame
+        ctx.strokeStyle = 'rgba(243, 214, 137, 0.34)';
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, 40, 40, W - 80, H - 80, 30);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(243, 214, 137, 0.14)';
+        ctx.lineWidth = 1;
+        drawRoundRect(ctx, 54, 54, W - 108, H - 108, 22);
+        ctx.stroke();
+
+        // 4. Header Typography
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(243, 214, 137, 0.78)';
+        ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.fillText('SEASON\'S GREETINGS · WINTER MAGIC', W / 2, 118);
+
+        ctx.fillStyle = '#fff5d6';
+        ctx.font = '600 50px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText('MERRY CHRISTMAS', W / 2, 182);
+
+        // 5. Lower Glass Greeting Card + QR Block
+        const cardX = 82;
+        const cardY = 1265;
+        const cardW = W - 164;
+        const cardH = 535;
+        ctx.fillStyle = 'rgba(11, 16, 28, 0.86)';
+        drawRoundRect(ctx, cardX, cardY, cardW, cardH, 26);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(243, 214, 137, 0.32)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Greeting text (upper area of card)
+        ctx.textAlign = 'left';
+        const toLabel = state.to.startsWith('致') ? state.to : '致 · ' + state.to;
+        const fromLabel = state.from.startsWith('From') || state.from.startsWith('来自') ? state.from : 'From · ' + state.from;
+
+        ctx.fillStyle = '#f3d689';
+        ctx.font = '600 34px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText(toLabel, cardX + 46, cardY + 68);
+
+        // Subtle divider
+        const divGrad = ctx.createLinearGradient(cardX + 46, 0, cardX + cardW - 46, 0);
+        divGrad.addColorStop(0, 'rgba(243, 214, 137, 0.45)');
+        divGrad.addColorStop(1, 'rgba(243, 214, 137, 0.05)');
+        ctx.fillStyle = divGrad;
+        ctx.fillRect(cardX + 46, cardY + 92, cardW - 92, 1.5);
+
+        ctx.fillStyle = 'rgba(248, 242, 228, 0.92)';
+        ctx.font = '400 28px "Songti SC", "STSong", "PingFang SC", serif';
+        const msgLines = wrapCanvasText(ctx, state.msg, cardW - 92, 4);
+        msgLines.forEach((line, idx) => {
+          ctx.fillText(line, cardX + 46, cardY + 142 + idx * 42);
+        });
+
+        // Bottom-left metadata column (never collides with QR on right)
+        ctx.fillStyle = '#f3d689';
+        ctx.font = '500 28px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText(fromLabel, cardX + 46, cardY + 382);
+
+        ctx.fillStyle = 'rgba(243, 214, 137, 0.8)';
+        ctx.font = '400 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.fillText('长按识别右侧二维码 · 拆开 3D 圣诞树', cardX + 46, cardY + 432);
+
+        ctx.fillStyle = 'rgba(248, 242, 228, 0.5)';
+        ctx.font = '400 19px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.fillText('支持 360° 旋转 · 点击放烟花 · 专属祝福定制', cardX + 46, cardY + 472);
+
+        // QR Code Card at bottom-right inside card
+        const shareUrl = buildShareUrl(false);
+        if (qrFactory) {
+          try {
+            const qr = qrFactory(0, 'M');
+            qr.addData(shareUrl);
+            qr.make();
+            const count = qr.getModuleCount();
+            const qrBox = 186;
+            const qrX = cardX + cardW - qrBox - 44;
+            const qrY = cardY + cardH - qrBox - 36;
+
+            ctx.fillStyle = '#fff9ec';
+            drawRoundRect(ctx, qrX - 10, qrY - 10, qrBox + 20, qrBox + 20, 14);
+            ctx.fill();
+
+            const cell = qrBox / count;
+            ctx.fillStyle = '#0a0f1d';
+            for (let r = 0; r < count; r++) {
+              for (let c = 0; c < count; c++) {
+                if (qr.isDark(r, c)) {
+                  ctx.fillRect(qrX + c * cell, qrY + r * cell, Math.ceil(cell), Math.ceil(cell));
+                }
+              }
+            }
+          } catch (err) {
+            console.warn('QR render error:', err);
+          }
+        }
+
+        // 6. Export to data URL for preview & download
+        const dataUrl = canvas.toDataURL('image/png');
+        posterImg.src = dataUrl;
+        posterDownload.href = dataUrl;
+        posterModal.classList.add('open');
+      }
+
+      document.getElementById('btn-poster').addEventListener('click', generateMomentPoster);
+      document.getElementById('btn-close-poster').addEventListener('click', () => posterModal.classList.remove('open'));
+      posterModal.addEventListener('click', (e) => {
+        if (e.target === posterModal) posterModal.classList.remove('open');
+      });
+      document.getElementById('btn-poster-customize').addEventListener('click', () => {
+        posterModal.classList.remove('open');
+        openCustomizer();
+      });
+      document.getElementById('btn-copy-caption').addEventListener('click', async () => {
+        const shareUrl = buildShareUrl(false);
+        const caption = `把冬夜的星尘折成一棵圣诞树送给你们 ✨\n长按图片扫码拆开祝福（可 360° 旋转、点击放烟花 🎄）\n网页直达：${shareUrl}`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(caption);
+            showToast('朋友圈配文与链接已复制！');
+          } else {
+            showToast('请长按海报图片保存，配文可手动复制');
+          }
+        } catch (err) {
+          showToast('请长按海报图片保存发朋友圈');
+        }
+      });
+
       /* ---------------- 6. Boot Sequence ---------------- */
-      loadThreeWithFallback(0)
+      loadScriptWithFallback(
+        THREE_CDNS,
+        () => window.THREE,
+        '所有 3D 引擎镜像均加载失败，请检查网络连接后刷新重试。'
+      )
         .then((THREE) => {
           sceneCtrl = initScene(THREE);
           document.getElementById('loading-screen').classList.add('hidden');
+          // Preload QR generator quietly in background
+          loadScriptWithFallback(QR_CDNS, () => window.qrcode, 'QR preload').catch(() => {});
           if (openEditOnLoad) {
             setTimeout(openCustomizer, 400);
           }
